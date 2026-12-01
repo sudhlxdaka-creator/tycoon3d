@@ -1,0 +1,27 @@
+name: Build APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -o Tycoon3D_round1.zip
+      - name: Setup templates
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+      - name: Import project
+        working-directory: tycoon3d
+        run: godot --headless --verbose --import || true
+      - name: Export APK
+        working-directory: tycoon3d
+        run: |
+          mkdir -v -p build
+          godot --headless --verbose --export-debug "Android" build/Tycoon3D.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tycoon3D-apk
+          path: tycoon3d/build/Tycoon3D.apk
